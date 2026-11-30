@@ -108,8 +108,13 @@ class Bootstrap {
 		}
 
 		$css = preg_replace_callback(
-			'/([^\{\}\(\)@]+?)(\{[^\}]*\})/s',
+			'/@media\b[^{}]*\{|([^\{\}\(\)@]+?)(\{[^\}]*\})/is',
 			function ( $matches ) {
+				// Preserve the media query header and continue scoping the rules inside it.
+				if ( ! isset( $matches[1] ) ) {
+					return $matches[0];
+				}
+
 				$selectors = array_map(
 					function ( $selector ) {
 						return trim( $selector );

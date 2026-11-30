@@ -170,4 +170,28 @@ class Bootstrap_Test extends WP_UnitTestCase {
 			$actual['content_style']
 		);
 	}
+
+	public function test_preserves_media_type_when_scoping_tinymce_css() {
+		$this->bootstrap->set_custom_css( '@media screen { p, h2 { letter-spacing: 1.25px; } }' );
+
+		$actual = $this->bootstrap->_tiny_mce_before_init( [] );
+
+		$this->assertSame(
+			'@media screen{.mce-content-body.mceContentBody p,.mce-content-body.mceContentBody h2{letter-spacing: 1.25px;}}',
+			$actual['content_style']
+		);
+	}
+
+	public function test_preserves_media_width_conditions_when_scoping_tinymce_css() {
+		$this->bootstrap->set_custom_css(
+			'@media screen and (max-width: 700px) { p, h2 { color: red; } }'
+		);
+
+		$actual = $this->bootstrap->_tiny_mce_before_init( [] );
+
+		$this->assertSame(
+			'@media screen and (max-width: 700px){.mce-content-body.mceContentBody p,.mce-content-body.mceContentBody h2{color: red;}}',
+			$actual['content_style']
+		);
+	}
 }
